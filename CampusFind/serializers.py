@@ -1,5 +1,5 @@
-# CampusFind/serializers.py
-
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from django.contrib.auth.models import User
 from rest_framework import serializers
 
 from .models import (
@@ -13,145 +13,101 @@ from .models import (
     Favorite,
     Review,
     Notification,
-    ContactMessage
+    ContactMessage,
 )
 
 
-# =========================
-# Province Serializer
-# =========================
-class ProvinceSerializer(serializers.ModelSerializer):
+class UserSerializer(serializers.ModelSerializer):
 
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'is_staff', 'password']
+        extra_kwargs = {
+            'password': {'write_only': True}
+        }
+
+    def create(self, validated_data):
+        user = User.objects.create_user(
+            username=validated_data['username'],
+            email=validated_data['email'],
+            password=validated_data['password']
+        )
+        return user
+
+
+class MyTokenObtainPairSerializer(TokenObtainPairSerializer):
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        # Infos personnalisées
+        data['user_id'] = self.user.id
+        data['username'] = self.user.username
+        data['email'] = self.user.email
+        data['is_staff'] = self.user.is_staff
+        return data
+
+
+class ProvinceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Province
         fields = '__all__'
 
 
-# =========================
-# Commune Serializer
-# =========================
 class CommuneSerializer(serializers.ModelSerializer):
-
-    province = ProvinceSerializer(read_only=True)
-
     class Meta:
         model = Commune
         fields = '__all__'
 
 
-# =========================
-# School Type Serializer
-# =========================
 class SchoolTypeSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = SchoolType
         fields = '__all__'
 
 
-# =========================
-# School Image Serializer
-# =========================
-class SchoolImageSerializer(serializers.ModelSerializer):
+class SchoolSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = School
+        fields = '__all__'
 
+
+class SchoolImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = SchoolImage
         fields = '__all__'
 
 
-# =========================
-# Section Serializer
-# =========================
 class SectionSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = Section
         fields = '__all__'
 
 
-# =========================
-# School Section Serializer
-# =========================
 class SchoolSectionSerializer(serializers.ModelSerializer):
-
-    school = serializers.StringRelatedField()
-    section = serializers.StringRelatedField()
-
     class Meta:
         model = SchoolSection
         fields = '__all__'
 
 
-# =========================
-# Review Serializer
-# =========================
-class ReviewSerializer(serializers.ModelSerializer):
-
-    user = serializers.StringRelatedField()
-
-    class Meta:
-        model = Review
-        fields = '__all__'
-
-
-# =========================
-# Favorite Serializer
-# =========================
 class FavoriteSerializer(serializers.ModelSerializer):
-
-    user = serializers.StringRelatedField()
-    school = serializers.StringRelatedField()
-
     class Meta:
         model = Favorite
         fields = '__all__'
 
 
-# =========================
-# Notification Serializer
-# =========================
+class ReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Review
+        fields = '__all__'
+
+
 class NotificationSerializer(serializers.ModelSerializer):
-
-    user = serializers.StringRelatedField()
-
     class Meta:
         model = Notification
         fields = '__all__'
 
 
-# =========================
-# Contact Message Serializer
-# =========================
 class ContactMessageSerializer(serializers.ModelSerializer):
-
-    school = serializers.StringRelatedField()
-
     class Meta:
         model = ContactMessage
-        fields = '__all__'
-
-
-# =========================
-# School Serializer
-# =========================
-class SchoolSerializer(serializers.ModelSerializer):
-
-    province = ProvinceSerializer(read_only=True)
-
-    commune = CommuneSerializer(read_only=True)
-
-    school_type = SchoolTypeSerializer(read_only=True)
-
-    images = SchoolImageSerializer(
-        many=True,
-        read_only=True
-    )
-
-    reviews = ReviewSerializer(
-        many=True,
-        read_only=True
-    )
-
-    class Meta:
-        model = School
         fields = '__all__'

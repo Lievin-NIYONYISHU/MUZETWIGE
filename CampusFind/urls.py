@@ -1,7 +1,12 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
+from . import views
+
+from rest_framework_simplejwt.views import TokenRefreshView
 
 from .views import (
+    MyTokenObtainPairView,
+    UserViewSet,
     ProvinceViewSet,
     CommuneViewSet,
     SchoolTypeViewSet,
@@ -12,23 +17,32 @@ from .views import (
     FavoriteViewSet,
     ReviewViewSet,
     NotificationViewSet,
-    ContactMessageViewSet
+    ContactMessageViewSet,
 )
 
 router = DefaultRouter()
-
-router.register('provinces', ProvinceViewSet, basename='province')
-router.register('communes', CommuneViewSet, basename='commune')
-router.register('school-types', SchoolTypeViewSet, basename='schooltype')
-router.register('schools', SchoolViewSet, basename='school')
-router.register('school-images', SchoolImageViewSet, basename='schoolimage')
-router.register('sections', SectionViewSet, basename='section')
-router.register('school-sections', SchoolSectionViewSet, basename='schoolsection')
-router.register('favorites', FavoriteViewSet, basename='favorite')
-router.register('reviews', ReviewViewSet, basename='review')
-router.register('notifications', NotificationViewSet, basename='notification')
-router.register('contact-messages', ContactMessageViewSet, basename='contactmessage')
+router.register(r'users', UserViewSet)
+router.register(r'provinces', ProvinceViewSet)
+router.register(r'communes', CommuneViewSet)
+router.register(r'school-types', SchoolTypeViewSet)
+router.register(r'schools', SchoolViewSet)
+router.register(r'school-images', SchoolImageViewSet)
+router.register(r'sections', SectionViewSet)
+router.register(r'school-sections', SchoolSectionViewSet)
+router.register(r'favorites', FavoriteViewSet)
+router.register(r'reviews', ReviewViewSet)
+router.register(r'notifications', NotificationViewSet)
+router.register(r'contact-messages', ContactMessageViewSet)
 
 urlpatterns = [
-    path('', include(router.urls)),
+
+    # LOGIN JWT personnalisé
+    path('api/token/', MyTokenObtainPairView.as_view(), name='token_obtain_pair'),
+
+    # Refresh token
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+
+    # API routes (ViewSets)
+    path('api/', include(router.urls)),
+     path('', views.home, name='home'),
 ]
